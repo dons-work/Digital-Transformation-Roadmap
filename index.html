@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Transformation Roadmap</title>
+    <style>
+        :root {
+            /* Palette matches the new header style (Sky/Slate) */
+            --bg-body: #f8fafc;
+            --bg-surface: #ffffff;
+            --border-color: #cbd5e1;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            
+            --primary: #0369a1;     /* Sky 700 */
+            --primary-hover: #0284c7; /* Sky 600 */
+            
+            --danger: #ef4444;      
+            --success: #10b981;     
+            --warning: #f59e0b;     
+            
+            --row-hover: #f1f5f9;
+            --header-bg: #f1f5f9;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0; /* Remove body padding, header handles spacing */
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- NEW HEADER STYLES (Mimicking Tailwind Classes) --- */
+        .custom-header {
+            height: 80px;
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .logo-img { height: 44px; width: 44px; border-radius: 8px; object-fit: cover; }
+        .header-title h1 { font-size: 1.25rem; font-weight: 700; color: #075985; margin: 0; } /* text-sky-800 */
+        .header-title p { font-size: 0.75rem; color: #64748b; margin: 0; }
+
+        /* Action Buttons Area */
+        .header-actions {
+            margin-left: auto; /* Push to right */
+            margin-right: 20px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid var(--border-color);
+            background: white;
+            color: var(--text-secondary);
+        }
+        .action-btn:hover { background: var(--row-hover); color: var(--text-primary); }
+        
+        .action-btn.primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+        .action-btn.primary:hover { background: var(--primary-hover); }
+
+        /* Profile Dropdown Area */
+        .profile-container { position: relative; }
+        .hamburger-btn {
+            padding: 8px;
+            border-radius: 9999px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #0369a1; /* Sky 700 */
+            transition: background 0.2s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .hamburger-btn:hover { background-color: #e0f2fe; } /* Sky 100 */
+        .hamburger-btn svg { width: 28px; height: 28px; }
+
+        /* Dropdown Menu */
+        .dropdown-menu {
+            position: absolute;
+            top: 120%;
+            right: 0;
+            width: 320px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); /* shadow-2xl */
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            z-index: 50;
+            display: none; /* Hidden by default */
+            font-size: 0.875rem;
+        }
+        .dropdown-menu.show { display: block; }
+        
+        .dropdown-header { border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 12px; }
+        .dd-name { font-weight: 700; color: #1e293b; margin: 0; }
+        .dd-role { color: #64748b; margin: 0; font-size: 0.8rem; }
+        
+        .dd-link {
+            display: flex; align-items: flex-start; 
+            color: #0369a1; text-decoration: none; 
+            padding: 6px 0; transition: color 0.2s;
+        }
+        .dd-link:hover { color: #0284c7; }
+        .dd-label { width: 70px; font-weight: 600; color: #475569; }
+        .dd-value { flex: 1; word-break: break-all; }
+        .dd-link:hover .dd-value { text-decoration: underline; }
+
+        /* --- MAIN CONTENT --- */
+        .roadmap-wrapper {
+            /* Calc height: 100vh - header(80px) - margins(40px) */
+            height: calc(100vh - 100px); 
+            margin: 10px 20px 20px 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- GRID STYLES (From previous version) --- */
+        .grid-row {
+            display: grid;
+            grid-template-columns: 60px 340px repeat(12, 1fr);
+            border-bottom: 1px solid var(--border-color);
+            align-items: stretch; 
+        }
+
+        .grid-header {
+            background: var(--header-bg);
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+        .grid-header .cell {
+            padding: 12px 8px;
+            text-align: center;
+            border-right: 1px solid #cbd5e1;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .grid-header .cell.align-left { justify-content: flex-start; padding-left: 16px; }
+
+        .scroll-container { overflow-y: auto; flex: 1; position: relative; }
+        .grid-body-row { background: white; transition: background 0.2s; min-height: 80px; }
+        .grid-body-row:hover { background: var(--row-hover); }
+
+        .cell {
+            padding: 8px;
+            border-right: 1px dashed var(--border-color); 
+            font-size: 0.9rem;
+            position: relative;
+        }
+        
+        .cell.seq-col { 
+            display: flex; align-items: center; justify-content: center; 
+            font-weight: bold; color: var(--text-secondary);
+            border-right: 1px solid var(--border-color);
+            background-color: #f8fafc;
+        }
+        
+        .cell.info-col {
+            border-right: 1px solid var(--border-color);
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 10px 16px;
+        }
+
+        .info-title { font-weight: 700; color: var(--text-primary); margin-bottom: 4px; font-size: 0.95rem; }
+        .info-meta { font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+        .info-goals { font-size: 0.75rem; color: #475569; background: #f1f5f9; padding: 4px 8px; border-radius: 4px; display: inline-block; border: 1px solid #e2e8f0; }
+        
+        .priority-badge { font-size: 0.7rem; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+        .badge-High { background: #fee2e2; color: #b91c1c; }
+        .badge-Medium { background: #ffedd5; color: #c2410c; }
+        .badge-Low { background: #dcfce7; color: #15803d; }
+
+        /* Timeline Bars */
+        .timeline-cell-area {
+            grid-column: 3 / span 12; 
+            display: grid; grid-template-columns: repeat(12, 1fr); 
+            position: relative; align-items: center; 
+            padding: 0; border: none;
+        }
+
+        .gantt-bar {
+            height: 32px; border-radius: 4px;
+            background: var(--primary); color: white;
+            font-size: 0.75rem; display: flex; align-items: center;
+            padding: 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: relative; z-index: 5; cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .gantt-bar:hover { transform: scale(1.01); z-index: 10; }
+        
+        .edit-btn {
+            position: absolute; top: 10px; right: 10px;
+            background: white; border: 1px solid var(--border-color);
+            color: var(--text-secondary); border-radius: 4px;
+            padding: 4px 10px; font-size: 0.7rem; cursor: pointer;
+            opacity: 0; transition: all 0.2s;
+        }
+        .edit-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        .grid-body-row:hover .edit-btn { opacity: 1; }
+
+        #svg-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+        /* Bar Colors */
+        .bg-cx { background-color: #3b82f6; }   
+        .bg-ops { background-color: #10b981; }  
+        .bg-tech { background-color: #8b5cf6; } 
+        .bg-data { background-color: #f59e0b; } 
+
+        .conflict {
+            background: repeating-linear-gradient(45deg, #ef4444, #ef4444 10px, #dc2626 10px, #dc2626 20px) !important;
+            border: 2px solid #b91c1c;
+        }
+
+        /* --- Modal --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none;
+            justify-content: center; align-items: center; z-index: 100;
+        }
+        .modal {
+            background: white; padding: 25px; border-radius: 8px;
+            width: 500px; max-width: 90%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .modal h2 { margin-top: 0; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; color: #075985; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-full { grid-column: span 2; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.85rem; color: var(--text-secondary); }
+        input, select { width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.9rem; box-sizing: border-box; }
+        .modal-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border-color); padding-top: 15px; }
+
+    </style>
+</head>
+<body>
+
+    <!-- UPDATED HEADER -->
+    <header class="custom-header">
+        <div class="header-left">
+            <img src="https://images2.imgbox.com/23/8a/Lq0o4crJ_o.png" alt="DS-logo" class="logo-img" />
+            <div class="header-title">
+                <h1>Digital Transformation Roadmap</h1>
+                <p>Strategic pipeline & opportunity management</p>
+            </div>
+        </div>
+
+        <!-- Functional Buttons (Inserted Here) -->
+        <div class="header-actions">
+            <button class="action-btn" onclick="resetData()">Reset Data</button>
+            <button class="action-btn primary" onclick="openModal()">+ Add Initiative</button>
+        </div>
+
+        <!-- Profile Dropdown -->
+        <div class="profile-container">
+            <button id="hamburgerBtn" class="hamburger-btn" aria-label="Toggle user menu">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                </svg>
+            </button>
+            
+            <div id="dropdownMenu" class="dropdown-menu">
+                <div class="dropdown-header">
+                    <p class="dd-name">Don Spampinato</p>
+                    <p class="dd-role">Digital Transformation Solutions Consultant</p>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <a href="mailto:donspampinato@gmail.com" target="_blank" class="dd-link">
+                        <span class="dd-label">Email:</span>
+                        <span class="dd-value">donspampinato@gmail.com</span>
+                    </a>
+                    <a href="tel:+447983352068" target="_blank" class="dd-link">
+                        <span class="dd-label">Phone:</span>
+                        <span class="dd-value">+44 (0) 7983 352 068</span>
+                    </a>
+                    <a href="http://www.donspampinato.co.uk" target="_blank" class="dd-link">
+                        <span class="dd-label">Website:</span>
+                        <span class="dd-value">www.donspampinato.co.uk</span>
+                    </a>
+                    <a href="https://www.linkedin.com/in/donspampinato/" target="_blank" class="dd-link">
+                        <span class="dd-label">LinkedIn:</span>
+                        <span class="dd-value">in/donspampinato</span>
+                    </a>
+                    <a href="https://bit.ly/40IR7zh" target="_blank" class="dd-link">
+                        <span class="dd-label">Portfolio:</span>
+                        <span class="dd-value">bit.ly/40IR7zh</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="roadmap-wrapper">
+        <!-- Header -->
+        <div class="grid-row grid-header">
+            <div class="cell">Seq #</div>
+            <div class="cell align-left">Initiative Details</div>
+            <div class="cell">Jan</div><div class="cell">Feb</div><div class="cell">Mar</div>
+            <div class="cell">Apr</div><div class="cell">May</div><div class="cell">Jun</div>
+            <div class="cell">Jul</div><div class="cell">Aug</div><div class="cell">Sep</div>
+            <div class="cell">Oct</div><div class="cell">Nov</div><div class="cell">Dec</div>
+        </div>
+
+        <!-- Scrollable Body -->
+        <div class="scroll-container" id="scroll-container">
+            <svg id="svg-layer"></svg>
+            <div id="table-body">
+                <!-- Rows injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <h2 id="modal-title">Edit Initiative</h2>
+            <input type="hidden" id="inp-internal-id"> 
+            
+            <div class="form-grid">
+                <div>
+                    <label>Seq # (Order)</label>
+                    <input type="number" id="inp-seq" step="1" placeholder="e.g. 1">
+                </div>
+
+                <div>
+                    <label>Priority</label>
+                    <select id="inp-priority">
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+
+                <div class="form-full">
+                    <label>Initiative Name</label>
+                    <input type="text" id="inp-name" placeholder="e.g. ERP Migration">
+                </div>
+
+                <div class="form-full">
+                    <label>Strategic Objective</label>
+                    <select id="inp-obj">
+                        <option value="bg-cx">Customer Experience</option>
+                        <option value="bg-ops">Operational Excellence</option>
+                        <option value="bg-tech">Tech Modernization</option>
+                        <option value="bg-data">Data & AI</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Start Month (1-12)</label>
+                    <input type="number" id="inp-start" min="1" max="12">
+                </div>
+
+                <div>
+                    <label>Duration (Months)</label>
+                    <input type="number" id="inp-duration" min="1" max="12">
+                </div>
+
+                <div class="form-full">
+                    <label>Dependency (Wait for...)</label>
+                    <select id="inp-dep">
+                        <option value="">None</option>
+                    </select>
+                </div>
+
+                <div class="form-full">
+                    <label>Primary Outcome</label>
+                    <input type="text" id="inp-primary" placeholder="Key result expected">
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="action-btn" onclick="deleteItem()" style="margin-right:auto; color: red; border-color:transparent; background:none;">Delete</button>
+                <button class="action-btn" onclick="closeModal()">Cancel</button>
+                <button class="action-btn primary" onclick="saveItem()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Header Dropdown Logic ---
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+
+        hamburgerBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdownMenu.classList.toggle('show');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!dropdownMenu.contains(e.target) && !hamburgerBtn.contains(e.target)) {
+                dropdownMenu.classList.remove('show');
+            }
+        });
+
+        // --- Data & Roadmap Logic ---
+        const defaultData = [
+            { id: 1001, seq: 1, name: "Legacy System Audit", objective: "bg-ops", priority: "High", start: 1, duration: 1, dep: "", pOutcome: "Systems Mapped" },
+            { id: 1002, seq: 2, name: "Cloud Architecture Design", objective: "bg-tech", priority: "High", start: 2, duration: 2, dep: "1001", pOutcome: "Blueprint Approved" },
+            { id: 1003, seq: 3, name: "Data Warehousing Setup", objective: "bg-data", priority: "Medium", start: 3, duration: 3, dep: "1002", pOutcome: "Infra Live" },
+            { id: 1004, seq: 4, name: "Omnichannel CRM Rollout", objective: "bg-cx", priority: "High", start: 5, duration: 4, dep: "1003", pOutcome: "Sales Enabled" },
+            { id: 1005, seq: 5, name: "AI Forecasting Pilot", objective: "bg-data", priority: "Low", start: 8, duration: 3, dep: "1004", pOutcome: "Model Trained" }
+        ];
+
+        let initiatives = [];
+
+        function loadData() {
+            const stored = localStorage.getItem('roadmapDB_v3');
+            if (stored) {
+                initiatives = JSON.parse(stored);
+            } else {
+                initiatives = JSON.parse(JSON.stringify(defaultData));
+            }
+        }
+
+        const tableBody = document.getElementById('table-body');
+        const scrollContainer = document.getElementById('scroll-container');
+        const svgLayer = document.getElementById('svg-layer');
+        const modal = document.getElementById('modal-overlay');
+
+        function render() {
+            tableBody.innerHTML = '';
+            initiatives.sort((a,b) => a.seq - b.seq);
+
+            initiatives.forEach(item => {
+                let isConflict = false;
+                if(item.dep) {
+                    const parent = initiatives.find(i => i.id == item.dep);
+                    if(parent && (parent.start + parent.duration - 1) >= item.start) {
+                        isConflict = true;
+                    }
+                }
+
+                const row = document.createElement('div');
+                row.className = 'grid-row grid-body-row';
+                row.id = `row-${item.id}`;
+
+                // Sequence
+                const colSeq = document.createElement('div');
+                colSeq.className = 'cell seq-col';
+                colSeq.innerText = item.seq;
+                row.appendChild(colSeq);
+
+                // Info
+                const colInfo = document.createElement('div');
+                colInfo.className = 'cell info-col';
+                colInfo.innerHTML = `
+                    <span class="info-title">${item.name}</span>
+                    <span class="info-meta">
+                        <span class="priority-badge badge-${item.priority}">${item.priority}</span>
+                        <span>${getObjName(item.objective)}</span>
+                    </span>
+                    <span class="info-goals">🎯 ${item.pOutcome || 'No outcome set'}</span>
+                    <button class="edit-btn" onclick="openModal(${item.id})">Edit</button>
+                `;
+                row.appendChild(colInfo);
+
+                // Timeline
+                const timelineArea = document.createElement('div');
+                timelineArea.className = 'timeline-cell-area';
+                
+                const bar = document.createElement('div');
+                bar.className = `gantt-bar ${item.objective} ${isConflict ? 'conflict' : ''}`;
+                bar.style.gridColumn = `${item.start} / span ${item.duration}`;
+                bar.id = `bar-${item.id}`;
+                bar.innerHTML = `${item.name}`;
+                bar.title = `Goal: ${item.pOutcome}`;
+                bar.onclick = () => openModal(item.id);
+
+                timelineArea.appendChild(bar);
+                row.appendChild(timelineArea);
+                tableBody.appendChild(row);
+            });
+
+            setTimeout(drawConnections, 50);
+        }
+
+        function getObjName(cls) {
+            const map = { 'bg-cx': 'Customer Exp.', 'bg-ops': 'Ops Excellence', 'bg-tech': 'Technology', 'bg-data': 'Data & AI' };
+            return map[cls] || 'Objective';
+        }
+
+        function drawConnections() {
+            svgLayer.innerHTML = '';
+            svgLayer.innerHTML = `
+                <defs>
+                    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0,0 L0,6 L6,3 z" fill="#94a3b8" />
+                    </marker>
+                    <marker id="arrow-red" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0,0 L0,6 L6,3 z" fill="#ef4444" />
+                    </marker>
+                </defs>
+            `;
+
+            const containerRect = scrollContainer.getBoundingClientRect();
+
+            initiatives.forEach(item => {
+                if(item.dep) {
+                    const parentBar = document.getElementById(`bar-${item.dep}`);
+                    const childBar = document.getElementById(`bar-${item.id}`);
+
+                    if(parentBar && childBar) {
+                        const pRect = parentBar.getBoundingClientRect();
+                        const cRect = childBar.getBoundingClientRect();
+
+                        const x1 = (pRect.right - containerRect.left) + scrollContainer.scrollLeft;
+                        const y1 = (pRect.top + pRect.height/2) - containerRect.top + scrollContainer.scrollTop;
+                        const x2 = (cRect.left - containerRect.left) + scrollContainer.scrollLeft;
+                        const y2 = (cRect.top + cRect.height/2) - containerRect.top + scrollContainer.scrollTop;
+
+                        const parent = initiatives.find(i => i.id == item.dep);
+                        const isConflict = parent && (parent.start + parent.duration - 1) >= item.start;
+                        const color = isConflict ? "#ef4444" : "#94a3b8";
+                        const marker = isConflict ? "url(#arrow-red)" : "url(#arrow)";
+
+                        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                        const d = `M ${x1} ${y1} C ${x1+20} ${y1}, ${x2-20} ${y2}, ${x2} ${y2}`;
+                        
+                        path.setAttribute("d", d);
+                        path.setAttribute("stroke", color);
+                        path.setAttribute("stroke-width", "2");
+                        path.setAttribute("fill", "none");
+                        path.setAttribute("marker-end", marker);
+                        if(isConflict) path.setAttribute("stroke-dasharray", "4");
+
+                        svgLayer.appendChild(path);
+                    }
+                }
+            });
+        }
+
+        function openModal(id = null) {
+            const depSelect = document.getElementById('inp-dep');
+            depSelect.innerHTML = '<option value="">None</option>';
+            const sortedForDropdown = [...initiatives].sort((a,b) => a.seq - b.seq);
+            sortedForDropdown.forEach(i => {
+                if(i.id !== id) { 
+                    const opt = document.createElement('option');
+                    opt.value = i.id;
+                    opt.innerText = `${i.seq}. ${i.name}`;
+                    depSelect.appendChild(opt);
+                }
+            });
+
+            if (id) {
+                const item = initiatives.find(i => i.id === id);
+                document.getElementById('modal-title').innerText = "Edit Initiative";
+                document.getElementById('inp-internal-id').value = item.id;
+                document.getElementById('inp-seq').value = item.seq;
+                document.getElementById('inp-name').value = item.name;
+                document.getElementById('inp-obj').value = item.objective;
+                document.getElementById('inp-priority').value = item.priority;
+                document.getElementById('inp-start').value = item.start;
+                document.getElementById('inp-duration').value = item.duration;
+                document.getElementById('inp-dep').value = item.dep;
+                document.getElementById('inp-primary').value = item.pOutcome;
+            } else {
+                const maxSeq = initiatives.length > 0 ? Math.max(...initiatives.map(i => i.seq)) : 0;
+                document.getElementById('modal-title').innerText = "New Initiative";
+                document.getElementById('inp-internal-id').value = "";
+                document.getElementById('inp-seq').value = maxSeq + 1;
+                document.getElementById('inp-name').value = "";
+                document.getElementById('inp-obj').value = "bg-cx";
+                document.getElementById('inp-priority').value = "Medium";
+                document.getElementById('inp-start').value = "1";
+                document.getElementById('inp-duration').value = "3";
+                document.getElementById('inp-dep').value = "";
+                document.getElementById('inp-primary').value = "";
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() { modal.style.display = 'none'; }
+
+        function saveItem() {
+            const internalId = document.getElementById('inp-internal-id').value;
+            const seq = parseFloat(document.getElementById('inp-seq').value) || 0;
+            const newItem = {
+                id: internalId ? parseInt(internalId) : Date.now(),
+                seq: seq,
+                name: document.getElementById('inp-name').value,
+                objective: document.getElementById('inp-obj').value,
+                priority: document.getElementById('inp-priority').value,
+                start: parseInt(document.getElementById('inp-start').value),
+                duration: parseInt(document.getElementById('inp-duration').value),
+                dep: document.getElementById('inp-dep').value,
+                pOutcome: document.getElementById('inp-primary').value
+            };
+
+            if(!newItem.name) return alert("Name is required");
+
+            if (internalId) {
+                const index = initiatives.findIndex(i => i.id == internalId);
+                initiatives[index] = newItem;
+            } else {
+                initiatives.push(newItem);
+            }
+            saveData();
+            closeModal();
+            render();
+        }
+
+        function deleteItem() {
+            const id = document.getElementById('inp-internal-id').value;
+            if(!id) return;
+            if(confirm("Delete this initiative?")) {
+                initiatives = initiatives.filter(i => i.id != id);
+                initiatives.forEach(i => { if(i.dep == id) i.dep = ""; });
+                saveData();
+                closeModal();
+                render();
+            }
+        }
+
+        function resetData() {
+            if(confirm("Reset entire roadmap to default?")) {
+                localStorage.removeItem('roadmapDB_v3');
+                location.reload();
+            }
+        }
+
+        function saveData() { localStorage.setItem('roadmapDB_v3', JSON.stringify(initiatives)); }
+
+        loadData();
+        render();
+        window.addEventListener('resize', drawConnections);
+        scrollContainer.addEventListener('scroll', drawConnections); 
+    </script>
+</body>
+</html>
